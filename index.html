@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Management System</title>
+
+    <style>
+        :root {
+            --bg: #0a1128;
+            --card: #131c3b;
+            --input: #0d1530;
+            --border: #2a3763;
+            --text: #f4f6ff;
+            --muted: #9aa6c9;
+            --primary: #2f6bff;
+            --primary-hover: #5c8bff;
+            --secondary: #9f85f7;
+            --success: #2fcb8e;
+            --warning: #f5a524;
+            --danger: #ef5260;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 85% 15%, rgba(47, 107, 255, 0.20), transparent 25%),
+                radial-gradient(circle at 60% 90%, rgba(159, 133, 247, 0.16), transparent 30%),
+                var(--bg);
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .login-page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 46% 54%;
+        }
+
+        .hero {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 70px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1d4ed8, #6d4ae8 58%, #0891b2);
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero::before {
+            width: 220px;
+            height: 220px;
+            right: -70px;
+            top: 70px;
+        }
+
+        .hero::after {
+            width: 130px;
+            height: 130px;
+            left: 30px;
+            bottom: 50px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 470px;
+        }
+
+        .hero h1 {
+            margin: 0 0 20px;
+            font-size: 38px;
+            line-height: 1.15;
+        }
+
+        .hero p {
+            color: #e6edff;
+            line-height: 1.7;
+        }
+
+        .features {
+            display: grid;
+            gap: 18px;
+            margin-top: 30px;
+        }
+
+        .feature {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .feature-dot {
+            width: 10px;
+            height: 10px;
+            flex: 0 0 auto;
+            margin-top: 7px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 0 16px rgba(255, 255, 255, 0.7);
+        }
+
+        .feature strong,
+        .feature span {
+            display: block;
+        }
+
+        .feature span {
+            margin-top: 4px;
+            color: #dae3ff;
+            font-size: 13px;
+        }
+
+        .auth-panel {
+            display: grid;
+            place-items: center;
+            padding: 40px;
+        }
+
+        .auth-card {
+            width: min(420px, 100%);
+            padding: 34px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: rgba(19, 28, 59, 0.92);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+        }
+
+        .system-name {
+            margin: 0 0 28px;
+            color: var(--secondary);
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            text-align: center;
+        }
+
+        .auth-card h2 {
+            margin: 0 0 6px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 48px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            padding: 0 14px;
+            color: var(--text);
+            background: var(--input);
+            transition: 0.2s;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.12);
+        }
+
+        .password-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 4px 0 16px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .password-row label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .primary-button,
+        .secondary-button,
+        .danger-button {
+            width: 100%;
+            height: 46px;
+            border: 0;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            transition: 0.18s;
+        }
+
+        .primary-button {
+            background: var(--primary);
+        }
+
+        .primary-button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .secondary-button {
+            background: var(--neutral, #1f2a55);
+        }
+
+        .danger-button {
+            background: var(--danger);
+        }
+
+        .link-button {
+            margin-top: 12px;
+            border: 0;
+            background: transparent;
+            color: var(--secondary);
+            width: 100%;
+            padding: 8px;
+        }
+
+        .message {
+            min-height: 20px;
+            margin: 10px 0;
+            color: var(--danger);
+            font-size: 12px;
+        }
+
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+            grid-template-columns: 230px 1fr;
+        }
+
+        .dashboard.active {
+            display: grid;
+        }
+
+        .sidebar {
+            padding: 24px 14px;
+            border-right: 1px solid var(--border);
+            background: #070d20;
+        }
+
+        .brand {
+            margin: 0 8px 30px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .nav-button {
+            width: 100%;
+            margin: 3px 0;
+            height: 42px;
+            border: 0;
+            border-radius: 8px;
+            padding: 0 14px;
+            color: var(--muted);
+            background: transparent;
+            text-align: left;
+        }
+
+        .nav-button.active {
+            color: var(--text);
+            background: #1f2a55;
+        }
+
+        .main {
+            min-width: 0;
+            padding: 24px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .hero-card {
+            min-height: 168px;
+            border-radius: 16px;
+            padding: 28px 30px;
+            background: linear-gradient(135deg, #2563eb, #6d4ae8 58%, #0891b2);
+        }
+
+        .hero-card h2 {
+            margin: 12px 0 8px;
+            font-size: 21px;
+        }
+
+        .hero-card p {
+            margin: 0;
+            color: #eaf0ff;
+        }
+
+        .stats-grid,
+        .content-grid {
+            display: grid;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .content-grid {
+            grid-template-columns: 2fr 1fr;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            background: var(--card);
+        }
+
+        .card h3 {
+            margin: 0 0 14px;
+            font-size: 15px;
+        }
+
+        .stat-value {
+            margin: 6px 0;
+            color: var(--primary-hover);
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            color: var(--muted);
+        }
+
+        .empty {
+            min-height: 180px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 20;
+            display: none;
+            min-width: 260px;
+            border: 1px solid var(--success);
+            border-radius: 10px;
+            padding: 14px 18px;
+            background: var(--card);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        .toast.show {
+            display: block;
+            animation: toastIn 0.25s ease;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .login-page {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                min-height: 270px;
+                padding: 35px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .stats-grid,
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main id="loginPage" class="login-page">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>STUDENT GRADE<br>MANAGEMENT<br>SYSTEM</h1>
+                <p>Pantau nilai, IPS, dan IPK dalam satu tempat yang elegan.</p>
+
+                <div class="features">
+                    <div class="feature">
+                        <span class="feature-dot"></span>
+                        <div>
+                            <strong>Nilai dan IPK otomatis</strong>
+                            <span>UTS, UAS, nilai akhir, IPS, dan IPK dihitung rapi.</span>
+                        </div>
+                    </div>
+
+                    <div class="feature">
+                        <span class="feature-dot"></span>
+                        <div>
+                            <strong>Grafik interaktif</strong>
+                            <span>Bandingkan semester dengan tampilan yang mudah dibaca.</span>
+                        </div>
+                    </div>
+
+                    <div class="feature">
+                        <span class="feature-dot"></span>
+                        <div>
+                            <strong>Data tersimpan aman</strong>
+                            <span>Profil dan riwayat akademik dikelola secara terstruktur.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-card">
+                <p class="system-name">STUDENT GRADE MANAGEMENT SYSTEM</p>
+
+                <div id="loginForm">
+                    <h2>Selamat datang</h2>
+                    <p class="subtitle">Masuk dengan akun kampus Anda</p>
+
+                    <div class="field">
+                        <label for="loginName">Nama</label>
+                        <input id="loginName" type="text" autocomplete="name">
+                    </div>
+
+                    <div class="field">
+                        <label for="loginNim">NIM</label>
+                        <input id="loginNim" type="text">
+                    </div>
+
+                    <div class="field">
+                        <label for="loginPassword">Kata sandi</label>
+                        <input id="loginPassword" type="password" autocomplete="current-password">
+                    </div>
+
+                    <div class="password-row">
+                        <label>
+                            <input id="showLoginPassword" type="checkbox">
+                            Tampilkan kata sandi
+                        </label>
+                    </div>
+
+                    <div id="loginMessage" class="message"></div>
+                    <button id="loginButton" class="primary-button" type="button">Masuk</button>
+                    <button id="showRegisterButton" class="link-button" type="button">
+                        Belum punya akun? Daftar
+                    </button>
+                </div>
+
+                <div id="registerForm" hidden>
+                    <h2>Buat akun baru</h2>
+                    <p class="subtitle">Daftarkan identitas mahasiswa Anda</p>
+
+                    <div class="field">
+                        <label for="registerName">Nama lengkap</label>
+                        <input id="registerName" type="text">
+                    </div>
+
+                    <div class="field">
+                        <label for="registerNim">NIM</label>
+                        <input id="registerNim" type="text">
+                    </div>
+
+                    <div class="field">
+                        <label for="registerEmail">Email kampus</label>
+                        <input id="registerEmail" type="email" placeholder="nama@kampus.ac.id">
+                    </div>
+
+                    <div class="field">
+                        <label for="registerMajor">Jurusan</label>
+                        <input id="registerMajor" type="text">
+                    </div>
+
+                    <div class="field">
+                        <label for="registerPassword">Kata sandi</label>
+                        <input id="registerPassword" type="password">
+                    </div>
+
+                    <div class="field">
+                        <label for="registerConfirm">Ulangi kata sandi</label>
+                        <input id="registerConfirm" type="password">
+                    </div>
+
+                    <div id="registerMessage" class="message"></div>
+                    <button id="registerButton" class="primary-button" type="button">Daftar</button>
+                    <button id="showLoginButton" class="link-button" type="button">
+                        Sudah punya akun? Masuk
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="dashboard" class="dashboard">
+        <aside class="sidebar">
+            <h2 class="brand">STUDENT GRADE<br>MANAGEMENT SYSTEM</h2>
+
+            <nav id="navigation">
+                <button class="nav-button active" type="button" data-page="dashboard">Dashboard</button>
+                <button class="nav-button" type="button" data-page="semester">Akun &amp; Semester</button>
+                <button class="nav-button" type="button" data-page="courses">Mata Kuliah</button>
+                <button class="nav-button" type="button" data-page="grades">Input Nilai</button>
+                <button class="nav-button" type="button" data-page="charts">Grafik Nilai</button>
+                <button class="nav-button" type="button" data-page="history">Riwayat Akademik</button>
+                <button class="nav-button" type="button" data-page="settings">Pengaturan</button>
+            </nav>
+
+            <button id="logoutButton" class="nav-button" type="button" style="margin-top: 24px;">
+                Logout
+            </button>
+        </aside>
+
+        <section class="main">
+            <header class="topbar">
+                <h1 id="pageTitle">Dashboard</h1>
+                <span id="studentInfo" class="muted"></span>
+            </header>
+
+            <div id="dashboardPage">
+                <section class="hero-card">
+                    <span id="currentDate" class="muted"></span>
+                    <h2 id="greetingTitle"></h2>
+                    <p>Pantau perkembangan nilai dan indeks prestasi Anda.</p>
+                </section>
+
+                <section class="stats-grid">
+                    <article class="card">
+                        <h3>Mata Kuliah</h3>
+                        <div id="courseCount" class="stat-value">0</div>
+                    </article>
+
+                    <article class="card">
+                        <h3>Total SKS</h3>
+                        <div id="totalSks" class="stat-value">0</div>
+                    </article>
+
+                    <article class="card">
+                        <h3>Nilai Rata-rata</h3>
+                        <div id="averageScore" class="stat-value">-</div>
+                    </article>
+
+                    <article class="card">
+                        <h3>IPS</h3>
+                        <div id="ipsValue" class="stat-value">-</div>
+                    </article>
+                </section>
+
+                <section class="content-grid">
+                    <article class="card">
+                        <h3>Daftar Mata Kuliah</h3>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Mata Kuliah</th>
+                                        <th>SKS</th>
+                                        <th>Nilai Akhir</th>
+                                        <th>Nilai Huruf</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="courseTableBody"></tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <h3>Aksi Cepat</h3>
+                        <button class="primary-button" type="button" onclick="navigateTo('grades')">
+                            Input Nilai
+                        </button>
+                        <br><br>
+                        <button class="secondary-button" type="button"
+                                onclick="navigateTo('courses')">
+                            Tambah Mata Kuliah
+                        </button>
+                    </article>
+                </section>
+            </div>
+
+            <div id="otherPage" class="card empty" hidden>
+                <div>
+                    <h2 id="otherPageTitle"></h2>
+                    <p class="muted">Halaman ini tersedia sebagai contoh antarmuka HTML.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const STORAGE_KEY = "student_grade_html_demo";
+
+        function loadData() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+                    accounts: [],
+                    activeAccount: null
+                };
+            } catch (error) {
+                return {
+                    accounts: [],
+                    activeAccount: null
+                };
+            }
+        }
+
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        let appData = loadData();
+
+        const loginPage = document.getElementById("loginPage");
+        const dashboard = document.getElementById("dashboard");
+        const loginForm = document.getElementById("loginForm");
+        const registerForm = document.getElementById("registerForm");
+        const loginMessage = document.getElementById("loginMessage");
+        const registerMessage = document.getElementById("registerMessage");
+
+        document.getElementById("showRegisterButton").addEventListener("click", () => {
+            loginForm.hidden = true;
+            registerForm.hidden = false;
+            registerMessage.textContent = "";
+        });
+
+        document.getElementById("showLoginButton").addEventListener("click", () => {
+            registerForm.hidden = true;
+            loginForm.hidden = false;
+            loginMessage.textContent = "";
+        });
+
+        document.getElementById("showLoginPassword").addEventListener("change", event => {
+            document.getElementById("loginPassword").type =
+                event.target.checked ? "text" : "password";
+        });
+
+        document.getElementById("registerButton").addEventListener("click", () => {
+            const name = document.getElementById("registerName").value.trim();
+            const nim = document.getElementById("registerNim").value.trim();
+            const email = document.getElementById("registerEmail").value.trim();
+            const major = document.getElementById("registerMajor").value.trim();
+            const password = document.getElementById("registerPassword").value;
+            const confirm = document.getElementById("registerConfirm").value;
+
+            if (!name || !nim || !email || !major || !password) {
+                registerMessage.textContent = "Lengkapi semua isian.";
+                return;
+            }
+
+            if (password.length < 6) {
+                registerMessage.textContent = "Kata sandi minimal 6 karakter.";
+                return;
+            }
+
+            if (password !== confirm) {
+                registerMessage.textContent = "Konfirmasi kata sandi tidak sama.";
+                return;
+            }
+
+            if (appData.accounts.some(account => account.nim === nim)) {
+                registerMessage.textContent = "NIM sudah terdaftar.";
+                return;
+            }
+
+            appData.accounts.push({
+                name,
+                nim,
+                email,
+                major,
+                password,
+                courses: []
+            });
+
+            saveData(appData);
+            registerMessage.style.color = "var(--success)";
+            registerMessage.textContent = "Akun berhasil dibuat. Silakan masuk.";
+
+            setTimeout(() => {
+                registerForm.hidden = true;
+                loginForm.hidden = false;
+                registerMessage.textContent = "";
+                registerMessage.style.color = "var(--danger)";
+            }, 700);
+        });
+
+        document.getElementById("loginButton").addEventListener("click", () => {
+            const name = document.getElementById("loginName").value.trim();
+            const nim = document.getElementById("loginNim").value.trim();
+            const password = document.getElementById("loginPassword").value;
+
+            const account = appData.accounts.find(item =>
+                item.name.toLowerCase() === name.toLowerCase() &&
+                item.nim === nim &&
+                item.password === password
+            );
+
+            if (!account) {
+                loginMessage.textContent = "Nama, NIM, atau kata sandi salah.";
+                return;
+            }
+
+            appData.activeAccount = nim;
+            saveData(appData);
+            loginMessage.textContent = "";
+            openDashboard(account);
+        });
+
+        document.getElementById("logoutButton").addEventListener("click", () => {
+            if (!confirm("Yakin ingin logout?")) return;
+
+            appData.activeAccount = null;
+            saveData(appData);
+            dashboard.classList.remove("active");
+            loginPage.style.display = "grid";
+        });
+
+        function openDashboard(account) {
+            loginPage.style.display = "none";
+            dashboard.classList.add("active");
+            document.getElementById("studentInfo").textContent =
+                `${account.name}  |  NIM ${account.nim}`;
+
+            updateGreeting();
+            renderCourses(account);
+        }
+
+        function updateGreeting() {
+            const now = new Date();
+            const hour = now.getHours();
+            let greeting = "Selamat malam";
+
+            if (hour < 11) greeting = "Selamat pagi";
+            else if (hour < 15) greeting = "Selamat siang";
+            else if (hour < 19) greeting = "Selamat sore";
+
+            document.getElementById("greetingTitle").textContent = greeting + "!";
+            document.getElementById("currentDate").textContent =
+                now.toLocaleDateString("id-ID", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                });
+        }
+
+        function getLetter(score) {
+            if (score >= 85) return "A";
+            if (score >= 79) return "A-";
+            if (score >= 73) return "B+";
+            if (score >= 68) return "B";
+            if (score >= 64) return "B-";
+            if (score >= 60) return "C+";
+            if (score >= 56) return "C";
+            if (score >= 45) return "D";
+            return "E";
+        }
+
+        function renderCourses(account) {
+            const tbody = document.getElementById("courseTableBody");
+            tbody.innerHTML = "";
+
+            let totalSks = 0;
+            let totalScore = 0;
+            let gradedCount = 0;
+
+            (account.courses || []).forEach((course, index) => {
+                totalSks += Number(course.sks || 0);
+
+                if (course.final !== null && course.final !== undefined) {
+                    totalScore += Number(course.final);
+                    gradedCount++;
+                }
+
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${escapeHtml(course.name)}</td>
+                    <td>${course.sks}</td>
+                    <td>${course.final === null ? "-" : course.final}</td>
+                    <td>${course.final === null ? "-" : getLetter(course.final)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById("courseCount").textContent =
+                (account.courses || []).length;
+            document.getElementById("totalSks").textContent = totalSks;
+            document.getElementById("averageScore").textContent =
+                gradedCount ? (totalScore / gradedCount).toFixed(2) : "-";
+            document.getElementById("ipsValue").textContent =
+                gradedCount ? "3.50" : "-";
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function navigateTo(page) {
+            const titles = {
+                dashboard: "Dashboard",
+                semester: "Akun & Semester",
+                courses: "Mata Kuliah",
+                grades: "Input Nilai",
+                charts: "Grafik Nilai",
+                history: "Riwayat Akademik",
+                settings: "Pengaturan"
+            };
+
+            document.querySelectorAll(".nav-button[data-page]").forEach(button => {
+                button.classList.toggle("active", button.dataset.page === page);
+            });
+
+            document.getElementById("pageTitle").textContent = titles[page];
+
+            if (page === "dashboard") {
+                document.getElementById("dashboardPage").hidden = false;
+                document.getElementById("otherPage").hidden = true;
+            } else {
+                document.getElementById("dashboardPage").hidden = true;
+                document.getElementById("otherPage").hidden = false;
+                document.getElementById("otherPageTitle").textContent = titles[page];
+            }
+        }
+
+        document.querySelectorAll(".nav-button[data-page]").forEach(button => {
+            button.addEventListener("click", () => navigateTo(button.dataset.page));
+        });
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.classList.add("show");
+
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 2500);
+        }
+
+        if (appData.activeAccount) {
+            const account = appData.accounts.find(item =>
+                item.nim === appData.activeAccount
+            );
+
+            if (account) openDashboard(account);
+        }
+    </script>
+</body>
+</html>
